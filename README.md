@@ -1,13 +1,17 @@
-What is "Fly Lokum"?
+# What is "Fly Lokum"?
 
 Fly Lokum is an open-source game project using Rust and Macroquad.
 
-Fly Lokum is a 2D PLatformer game like SuperTux.
+Fly Lokum is a 2D Platformer game like SuperTux.
 
-How can I install "Fly Lokum"?
+
+
+# How can I install "Fly Lokum"?
 
 You can read INSTALLATION.md
 
-What's the license of "Fly Lokum"?
+
+
+# What's the license of "Fly Lokum"?
 
 It's GPL-3.0
