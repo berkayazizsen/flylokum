@@ -13,17 +13,20 @@ You should have received a copy of the GNU General Public License along with Fly
 use macroquad::experimental::animation::{AnimatedSprite, Animation};
 use macroquad::prelude::*;
 
+use crate::physics::PhysicalObject;
+
 // Defining Player
 pub struct Player {
-    pub x: f32,                 // Player's x location
-    pub y: f32,                 // Player's y location
-    pub w: f32,                 // Player's width
-    pub h: f32,                 // Player's height
-    pub sprite: AnimatedSprite, // Player's sprite
-    pub texture: Texture2D,     // Player's texture
-    pub speed: f32,             // Player's speed
-    pub face: bool,             // Player's face direction
-    pub rect: Rect,             // Player's collide box
+    pub x: f32,                  // Player's x location
+    pub y: f32,                  // Player's y location
+    pub w: f32,                  // Player's width
+    pub h: f32,                  // Player's height
+    pub sprite: AnimatedSprite,  // Player's sprite
+    pub texture: Texture2D,      // Player's texture
+    pub speed: f32,              // Player's speed
+    pub face: bool,              // Player's face direction
+    pub rect: Rect,              // Player's collide box
+    pub physics: PhysicalObject, // Player's physical object
 }
 
 impl Player {
@@ -66,35 +69,41 @@ impl Player {
 
         let x = screen_width() / 2.0;
         let y = screen_height() / 2.0;
-        let w = 16.0;
-        let h = 16.0;
+        let w = 24.0;
+        let h = 24.0;
 
         let rect = Rect { x, y, w, h };
 
+        let physical_object = PhysicalObject::new(x, y);
+
         Player {
-            x,
-            y,
+            x: x + w / 2.0,
+            y: y + h / 2.0,
             w,
             h,
             speed: 200.0,
             sprite: player_sprite,
             texture: player_texture,
             face: false,
-            rect,
+            rect: rect,
+            physics: physical_object,
         }
     }
 
     pub fn update_player(&mut self) {
-        let delta_time = get_frame_time();
+        self.physics.update_physics();
+        self.x = self.physics.x;
+        self.y = self.physics.y;
+        self.physics.vx = 0.0;
 
         // Get input and update movement
         if is_key_down(KeyCode::Right) {
-            self.x += self.speed * delta_time;
+            self.physics.vx = self.speed;
             self.sprite.set_animation(2);
             self.sprite.update();
             self.face = false;
         } else if is_key_down(KeyCode::Left) {
-            self.x -= self.speed * delta_time;
+            self.physics.vx = -self.speed;
             self.sprite.set_animation(3);
             self.face = true;
             self.sprite.update();
@@ -108,8 +117,12 @@ impl Player {
             }
         }
 
-        self.rect.x = self.x;
-        self.rect.y = self.y;
+        if is_key_down(KeyCode::Space) && self.physics.on_ground {
+            self.physics.vy = -400.0;
+        }
+
+        self.rect.x = self.x + self.w / 2.0;
+        self.rect.y = self.y + self.h / 2.0;
 
         // Draw player
         let player_frame = self.sprite.frame();

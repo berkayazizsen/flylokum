@@ -12,6 +12,7 @@ You should have received a copy of the GNU General Public License along with Fly
 
 mod game_world;
 mod objects;
+mod physics;
 mod player;
 
 use std::vec;

@@ -10,13 +10,8 @@ Fly Lokum is distributed in the hope that it will be useful, but WITHOUT ANY WAR
 You should have received a copy of the GNU General Public License along with Fly Lokum. If not, see <https://www.gnu.org/licenses/>.
  */
 
-use std::array;
-use std::process::exit;
-
 use crate::objects::*;
-use crate::player;
 use crate::player::*;
-use macroquad::experimental::animation::{AnimatedSprite, Animation};
 use macroquad::input;
 use macroquad::input::KeyCode::Left;
 use macroquad::input::KeyCode::Right;
@@ -36,11 +31,18 @@ impl GameWorld {
         for object in &mut self.objects {
             object.draw();
             if self.player.rect.overlaps(&object.rect) {
-                if is_key_down(Right) {
-                    self.player.x = object.x - self.player.w;
-                } else if is_key_down(Left) {
-                    self.player.x = object.x + object.w;
+                if self.player.physics.y + self.player.h <= object.y + 10.0 {
+                    self.player.physics.on_ground = true;
+                } else {
+                    if is_key_down(Right) {
+                        self.player.physics.x = object.x - self.player.w;
+                    } else if is_key_down(Left) {
+                        self.player.physics.x = object.x + object.w;
+                    }
+                    self.player.physics.on_ground = false;
                 }
+            } else {
+                self.player.physics.on_ground = false;
             }
         }
     }
